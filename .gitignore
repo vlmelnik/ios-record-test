@@ -3,3 +3,5 @@ build/
 Payload/
 *.xcodeproj/
 Info.plist
+sim/
+sim-documents/

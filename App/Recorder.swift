@@ -51,9 +51,8 @@ final class Recorder: ObservableObject {
     @MainActor func start() {
         let device = "\(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)"
         AVAudioApplication.requestRecordPermission { allowed in
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
-                self.work.async { self.begin(allowed: allowed, device: device) }
-            }
+            self.work.async { self.begin(allowed: allowed, device: device) }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
     }
 
