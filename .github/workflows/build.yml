@@ -1,0 +1,45 @@
+# Builds the unsigned IPA.
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-spike
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - name: Build
+        working-directory: .
+        run: |
+          xcodebuild -version
+          xcodegen generate
+          xcodebuild -project RecordSpike.xcodeproj -scheme RecordSpike -configuration Release \
+            -sdk iphoneos -arch arm64 -derivedDataPath build -quiet \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build
+      - name: Package and check the IPA
+        working-directory: .
+        run: |
+          app=build/Build/Products/Release-iphoneos/RecordSpike.app
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes:0" "$app/Info.plist" | grep -qx audio
+          test -d "$app/PlugIns/RecordSpikeWidget.appex"
+          mkdir Payload && cp -R "$app" Payload/
+          zip -qr -9 RecordSpike.ipa Payload && ls -lh RecordSpike.ipa
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: RecordSpike-ipa
+          path: RecordSpike.ipa
+          retention-days: 5
