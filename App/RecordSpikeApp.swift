@@ -9,6 +9,8 @@ struct RecordSpikeApp: App {
             ContentView(recorder: recorder)
                 // rectest://start, for a Shortcut or the Action button.
                 .onOpenURL { if $0.host() == "start" { recorder.start() } }
+                // For the simulator check.
+                .task { if ProcessInfo.processInfo.arguments.contains("-start") { recorder.start() } }
         }
     }
 }
